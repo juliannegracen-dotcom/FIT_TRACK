@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log Workout | FIT TRACK{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/workouts.css' %}?v=workout-builder-3">
+{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">RECORD YOUR TRAINING</p>
+            <h1>Log a workout</h1>
+            <p>Start the timer when you begin. Your session date and elapsed time are recorded with the workout.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'workout_list' %}">Back to plans</a>
+    </div>
+
+    <form method="post" class="tracking-card form-card stacked-form" id="workout-session-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            {% if field.name == 'duration_minutes' %}
+                <section class="session-timer" aria-labelledby="session-timer-title">
+                    <div class="session-timer-copy">
+                        <p class="eyebrow">SESSION TIMER</p>
+                        <h2 id="session-timer-title"><output id="session-timer-display">00:00:00</output></h2>
+                        <p id="session-timer-status" role="status">Start the timer when your workout begins.</p>
+                    </div>
+                    <div class="session-timer-actions">
+                        <button class="button" id="session-timer-start" type="button">Start</button>
+                        <button class="button button-secondary" id="session-timer-pause" type="button" disabled>Pause</button>
+                        <button class="button button-secondary" id="session-timer-reset" type="button" disabled>Reset</button>
+                    </div>
+                </section>
+            {% endif %}
+            <label class="form-field" for="{{ field.id_for_label }}">
+                {% if field.name == 'date' %}Workout date{% else %}{{ field.label }}{% endif %}
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="button" type="submit">Save workout</button>
+            <a class="button button-secondary" href="{% url 'workout_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/workout-session-timer.js' %}" defer></script>
+{% endblock %}

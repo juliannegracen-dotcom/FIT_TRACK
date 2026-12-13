@@ -1,0 +1,102 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | FIT TRACK{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/workouts.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="workouts-page">
+
+    <div class="workouts-header">
+        <div>
+            <span class="section-eyebrow">EXERCISE MANAGEMENT</span>
+            <h1>{{ page_title }}</h1>
+            <p>Add exercise details to {{ plan.title }}.</p>
+        </div>
+
+        <a href="{% url 'workout_detail' plan.pk %}" class="secondary-btn">
+            ← Back to Workout
+        </a>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-card-heading">
+            <div class="form-heading-icon">🏃</div>
+            <div>
+                <h2>Exercise Information</h2>
+                <p>Configure your exercise routine.</p>
+            </div>
+        </div>
+
+        <form method="POST" class="workout-main-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-field">
+                <label>Exercise Name *</label>
+                {{ form.exercise_name }}
+                {{ form.exercise_name.errors }}
+            </div>
+
+            <div class="form-two-columns">
+
+                <div class="form-field">
+                    <label>Number of Sets *</label>
+                    {{ form.sets }}
+                    {{ form.sets.errors }}
+                </div>
+
+                <div class="form-field">
+                    <label>Repetitions per Set *</label>
+                    {{ form.repetitions }}
+                    {{ form.repetitions.errors }}
+                </div>
+
+                <div class="form-field">
+                    <label>Duration (seconds)</label>
+                    {{ form.duration }}
+                    {{ form.duration.errors }}
+                </div>
+
+                <div class="form-field">
+                    <label>Rest Time (seconds)</label>
+                    {{ form.rest_time }}
+                    {{ form.rest_time.errors }}
+                </div>
+
+            </div>
+
+            <div class="form-field">
+                <label>Additional Notes</label>
+                {{ form.notes }}
+                {{ form.notes.errors }}
+            </div>
+
+            <div class="form-actions">
+
+                <a href="{% url 'workout_detail' plan.pk %}" class="secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="primary-btn">
+                    {{ button_text }} →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

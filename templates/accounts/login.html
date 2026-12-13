@@ -1,0 +1,126 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | FIT TRACK{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    {% include 'accounts/_auth_ambient.html' %}
+
+    <div class="auth-visual">
+        <div class="brand">
+            <span class="brand-icon">✦</span>
+            <span>FIT TRACK</span>
+        </div>
+
+        <div class="visual-content">
+            <span class="eyebrow">YOUR FITNESS JOURNEY STARTS HERE</span>
+            <h1>Move better.<br>Feel stronger.<br><span>Live healthier.</span></h1>
+            <p>Build healthy habits, track your workouts, and celebrate every milestone.</p>
+
+            <div class="visual-stats">
+                <div>
+                    <strong>100%</strong>
+                    <span>Commitment</span>
+                </div>
+                <div>
+                    <strong>1 DAY</strong>
+                    <span>At a time</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="visual-footer">
+            WORKOUT · PLAN · TRACK · ACHIEVE
+        </div>
+    </div>
+
+    <div class="auth-content">
+        <div class="auth-form-wrapper">
+            <div class="mobile-brand">
+                <span>✦ FIT TRACK</span>
+            </div>
+
+            <div class="welcome-icon">👋</div>
+            <p class="form-eyebrow">WELCOME BACK</p>
+            <h2>Let's get moving!</h2>
+            <p class="form-description">
+                Sign in to continue your fitness journey.
+            </p>
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_username">Username</label>
+                    <input
+                        type="text"
+                        name="username"
+                        id="id_username"
+                        class="form-control"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                        autofocus
+                        value="{{ form.username.value|default:'' }}"
+                    >
+                    {% for error in form.username.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="id_password">Password</label>
+                    </div>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            class="form-control"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="toggle-password"
+                                onclick="togglePassword('id_password', this)">
+                            Show
+                        </button>
+                    </div>
+                    {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Sign In <span>→</span>
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="{% url 'register' %}">Create Account</a>
+            </p>
+
+            <p class="auth-terms">
+                Your journey. Your progress. Your FIT TRACK.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(id, button) {
+    const input = document.getElementById(id);
+    const isPassword = input.type === 'password';
+
+    input.type = isPassword ? 'text' : 'password';
+    button.textContent = isPassword ? 'Hide' : 'Show';
+}
+</script>
+{% endblock %}

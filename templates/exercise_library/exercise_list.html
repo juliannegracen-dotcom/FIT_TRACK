@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exercise Library | FIT TRACK{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">YOUR MOVEMENT LIBRARY</p>
+            <h1>Exercise Library</h1>
+            <p>Find exercises by name, muscle group, equipment, or difficulty.</p>
+        </div>
+        <div>
+            {% if perms.exercise_library.add_exercise %}
+                <a class="button" href="{% url 'admin:exercise_library_exercise_add' %}">Add exercise</a>
+            {% endif %}
+            <a class="button button-secondary" href="{% url 'workout_list' %}">View workout plans</a>
+        </div>
+    </div>
+
+    <form method="get" class="filter-panel">
+        <label class="search-field">Search
+            <input type="search" name="q" value="{{ search }}" placeholder="Exercise or muscle group">
+        </label>
+        <label>Category
+            <select name="category">
+                <option value="">All categories</option>
+                {% for value, label in categories %}
+                    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Difficulty
+            <select name="difficulty">
+                <option value="">Any difficulty</option>
+                {% for value, label in difficulties %}
+                    <option value="{{ value }}" {% if selected_difficulty == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Equipment
+            <select name="equipment">
+                <option value="">Any equipment</option>
+                {% for value, label in equipment_choices %}
+                    <option value="{{ value }}" {% if selected_equipment == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="check-filter"><input type="checkbox" name="favorites" value="1" {% if favorites_only %}checked{% endif %}> Favorites only</label>
+        <button class="button" type="submit">Apply filters</button>
+        <a class="text-link" href="{% url 'exercise_library' %}">Reset</a>
+    </form>
+
+    <p class="result-count">{{ exercises|length }} exercise{{ exercises|length|pluralize }}</p>
+    {% if exercises %}
+        <div class="exercise-grid">
+            {% for exercise in exercises %}
+                <article class="tracking-card exercise-card">
+                    <div class="exercise-card-top">
+                        <span class="pill">{{ exercise.category }}</span>
+                        <form method="post" action="{% url 'exercise_favorite' exercise.pk %}">
+                            {% csrf_token %}
+                            <button class="favorite-button {% if exercise.pk in favorite_ids %}is-favorite{% endif %}" type="submit" aria-label="{% if exercise.pk in favorite_ids %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                                {% if exercise.pk in favorite_ids %}★{% else %}☆{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                    <h2>{{ exercise.name }}</h2>
+                    <p class="muted">{{ exercise.muscle_group|default:"Muscle group not specified" }}</p>
+                    <p>{{ exercise.description|default:"No description provided." }}</p>
+                    <div class="exercise-meta">
+                        <span>{{ exercise.difficulty }}</span>
+                        <span>{{ exercise.get_equipment_display }}</span>
+                    </div>
+                    <div class="exercise-demo-actions">
+                        <button class="exercise-demo-button"
+                                type="button"
+                                data-exercise-video
+                                data-exercise-name="{{ exercise.name }}"
+                                {% if exercise.video_file %}data-video-url="{{ exercise.video_file.url }}"{% endif %}>
+                            ▶ Video demonstration
+                        </button>
+                        {% if user.is_staff %}
+                            <a class="exercise-video-upload-link"
+                               href="{% url 'admin:exercise_library_exercise_change' exercise.pk %}">
+                                Manage video
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% if exercise.instructions %}
+                        <details>
+                            <summary>How to perform</summary>
+                            <p>{{ exercise.instructions|linebreaksbr }}</p>
+                        </details>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>No exercises found</h2>
+            <p>Try changing the filters. The exercise library will show available exercises here.</p>
+        </div>
+    {% endif %}
+    {% include 'workouts/_exercise_video_dialog.html' %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/exercise-selector-video.js' %}?v=2" defer></script>
+{% endblock %}

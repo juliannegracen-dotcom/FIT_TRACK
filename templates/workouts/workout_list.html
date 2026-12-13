@@ -1,0 +1,1204 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Workout Plans</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --coral: #ff6b4a;
+            --grad: linear-gradient(120deg, #ff7e5f, #eb5a4d);
+            --ink: #1f1f35;
+            --mute: #7b7b92;
+            --line: #f3d9d2;
+            --bg: #faf9fc;
+            --soft: #ffede8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 "DM Sans", system-ui, sans-serif;
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+
+        .eyebrow {
+            color: var(--coral);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 38px;
+            margin: 4px 0;
+            letter-spacing: -.02em;
+        }
+
+        .sub { color: var(--mute); margin: 0; }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        button { font: inherit; cursor: pointer; }
+
+        .btn {
+            border: 0;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-weight: 700;
+            background: var(--grad);
+            color: #fff;
+            box-shadow: 0 8px 20px #ff6b4a40;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px #ff6b4a55;
+        }
+
+        .btn:active { transform: scale(.97); }
+
+        .btn.light {
+            background: #fff;
+            color: var(--mute);
+            border: 1px solid #e8e6ef;
+            box-shadow: none;
+        }
+
+        .banner {
+            margin: 24px 0;
+            border-radius: 20px;
+            background: var(--grad);
+            color: #fff;
+            padding: 36px 34px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .banner h2 { margin: 0 0 4px; font-size: 26px; }
+        .banner p { margin: 0; opacity: .9; }
+        .banner .em { font-size: 56px; animation: bob 3s ease-in-out infinite; }
+
+        @keyframes bob {
+            50% { transform: translateY(-8px) rotate(-4deg); }
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input, select, textarea {
+            font: inherit;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid #e8e6ef;
+            border-radius: 12px;
+            padding: 11px 14px;
+            min-width: 0;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--coral);
+            outline-offset: 1px;
+        }
+
+        .filters input { flex: 1; min-width: 200px; }
+
+        .reset {
+            background: none;
+            border: 0;
+            color: var(--mute);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #efecf5;
+            border-radius: 18px;
+            padding: 18px;
+            animation: pop .4s both;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px #1f1f3512;
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(14px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card h3 { margin: 0 0 4px; font-size: 19px; }
+
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 99px;
+            padding: 2px 10px;
+            background: var(--soft);
+            color: var(--coral);
+        }
+
+        .tag.done { background: #e3f6ec; color: #1b8a52; }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+
+        .card li {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-top: 1px solid #f3f1f8;
+            color: var(--mute);
+        }
+
+        .card li b { color: var(--ink); font-weight: 500; }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .link {
+            background: none;
+            border: 0;
+            color: var(--coral);
+            font-weight: 700;
+            padding: 4px 0;
+        }
+
+        .link.d { color: var(--mute); font-weight: 500; }
+
+        .empty {
+            border: 1.5px dashed var(--line);
+            background: #fff;
+            border-radius: 20px;
+            text-align: center;
+            padding: 48px 20px;
+        }
+
+        .empty .ic {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 16px;
+            border-radius: 24px;
+            background: var(--soft);
+            display: grid;
+            place-items: center;
+            font-size: 40px;
+            animation: bob 3s infinite;
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 22px;
+            padding: 0;
+            width: min(900px, 94vw);
+            max-height: 92vh;
+            box-shadow: 0 30px 80px #1f1f3540;
+            color: var(--ink);
+        }
+
+        dialog[open] { animation: dlg .3s ease; }
+
+        @keyframes dlg {
+            from { opacity: 0; transform: translateY(24px) scale(.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        dialog::backdrop {
+            background: #1f1f3566;
+            backdrop-filter: blur(3px);
+        }
+
+        .dh { padding: 22px 24px 0; }
+        .dh h2 { margin: 0; }
+
+        .db {
+            padding: 16px 24px;
+            overflow: auto;
+            max-height: 65vh;
+        }
+
+        .df {
+            padding: 16px 24px;
+            border-top: 1px solid #efecf5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .cats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .cat {
+            border: 1px solid #e8e6ef;
+            background: #fff;
+            border-radius: 99px;
+            padding: 6px 14px;
+            font-weight: 500;
+            color: var(--mute);
+            transition: .2s;
+        }
+
+        .cat:hover { transform: translateY(-2px); }
+
+        .cat[aria-pressed="true"] {
+            background: var(--coral);
+            border-color: var(--coral);
+            color: #fff;
+        }
+
+        /* EXERCISE CARDS */
+
+        .ex {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .opt {
+            position: relative;
+            text-align: left;
+            background: #fff;
+            border: 1.5px solid #e8e6ef;
+            border-radius: 14px;
+            padding: 14px;
+            padding-right: 42px;
+            transition: .2s;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .opt:hover {
+            transform: translateY(-3px);
+            border-color: var(--coral);
+            box-shadow: 0 5px 15px #ff6b4a18;
+        }
+
+        .opt strong { display: block; font-size: 15px; }
+
+        .opt small {
+            display: block;
+            color: var(--mute);
+            margin-top: 3px;
+        }
+
+        .opt::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 17px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid #d9d6e3;
+            transition: .2s;
+        }
+
+        .opt[aria-pressed="true"] {
+            background: var(--soft);
+            border-color: var(--coral);
+            animation: selectPop .35s ease;
+        }
+
+        @keyframes selectPop {
+            0% { transform: scale(.94); }
+            60% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .opt[aria-pressed="true"]::after {
+            content: "✓";
+            background: var(--coral);
+            border-color: var(--coral);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            display: grid;
+            place-items: center;
+            animation: chk .3s;
+        }
+
+        @keyframes chk {
+            50% { transform: scale(1.3); }
+        }
+
+        /* VIDEO DEMONSTRATION */
+
+        .video-label {
+            display: block;
+            color: var(--coral);
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+
+        .exercise-video {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+            background: #202033;
+            aspect-ratio: 16 / 9;
+            object-fit: contain;
+        }
+
+        .video-missing {
+            background: #fff1ed;
+            border: 1px dashed #ffc8b9;
+            color: var(--mute);
+            border-radius: 10px;
+            padding: 16px 8px;
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .sel { margin-top: 18px; }
+
+        .sel h3 { margin: 0 0 8px; font-size: 16px; }
+
+        .sr {
+            display: grid;
+            grid-template-columns: 1fr 70px 70px 32px;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 0;
+            border-top: 1px solid #f3f1f8;
+            animation: pop .25s both;
+        }
+
+        .sr input { padding: 7px 8px; text-align: center; width: 100%; }
+
+        .sr button {
+            border: 0;
+            background: none;
+            color: var(--mute);
+            font-size: 18px;
+        }
+
+        .err { color: #d03a2b; font-size: 13px; min-height: 18px; }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .wrap { padding: 24px 16px 48px; }
+            h1 { font-size: 30px; }
+            .filters input { flex-basis: 100%; }
+        }
+
+        @media(max-width: 560px) {
+            .row2 { grid-template-columns: 1fr; }
+            .banner .em { display: none; }
+            .sr { grid-template-columns: 1fr 55px 55px 25px; gap: 5px; }
+            .df { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+    <div class="head">
+        <div>
+            <div class="eyebrow">Fitness management</div>
+            <h1>My Workout Plans</h1>
+            <p class="sub">Plan your workouts, stay consistent, and reach your fitness goals.</p>
+        </div>
+
+        <div>
+            <button class="btn light" id="back">← Back to Dashboard</button>
+            <button class="btn" id="create">+ Create Workout</button>
+        </div>
+    </div>
+
+    <div class="banner">
+        <div>
+            <h2>Build your stronger self! 💪</h2>
+            <p>Every workout brings you one step closer to your goals.</p>
+        </div>
+        <div class="em">🏋️</div>
+    </div>
+
+    <div class="filters">
+        <input id="q" type="search" placeholder="Search workout plans…" aria-label="Search">
+
+        <select id="fc" aria-label="Category">
+            <option value="">All Categories</option>
+        </select>
+
+        <select id="fs" aria-label="Status">
+            <option value="">All Status</option>
+            <option>Active</option>
+            <option>Completed</option>
+        </select>
+
+        <button class="btn" id="go">Filter</button>
+        <button class="reset" id="rs">Reset</button>
+    </div>
+
+    <div id="out"></div>
+
+</div>
+
+<!-- CREATE WORKOUT MODAL -->
+
+<dialog id="dlg" aria-labelledby="dt">
+
+    <div class="dh">
+        <h2 id="dt">Create Workout</h2>
+        <p class="sub">Name it, then select the exercises you want to do.</p>
+    </div>
+
+    <div class="db">
+
+        <div class="row2">
+            <input id="wn" placeholder="Workout name (e.g. Monday push day)" maxlength="60" aria-label="Workout name">
+            <select id="wc" aria-label="Workout category"></select>
+        </div>
+
+        <input id="es" type="search" placeholder="Search exercises…" style="width:100%" aria-label="Search exercises">
+
+        <div class="cats" id="cats"></div>
+
+        <div class="ex" id="ex"></div>
+
+        <div class="sel" id="sel"></div>
+
+    </div>
+
+    <div class="df">
+        <span class="err" id="err" role="alert"></span>
+
+        <div>
+            <button class="btn light" id="cx">Cancel</button>
+            <button class="btn" id="sv">Save Workout</button>
+        </div>
+    </div>
+
+</dialog>
+
+<script>
+
+/* ==========================================
+   EXERCISE LIBRARY
+========================================== */
+
+const LIB = {
+    Chest: [
+        'Bench press',
+        'Incline dumbbell press',
+        'Push-up',
+        'Cable fly',
+        'Chest dips'
+    ],
+
+    Back: [
+        'Deadlift',
+        'Barbell row',
+        'Pull-up',
+        'Lat pulldown',
+        'Seated cable row'
+    ],
+
+    Legs: [
+        'Squat',
+        'Romanian deadlift',
+        'Leg press',
+        'Walking lunges',
+        'Calf raise'
+    ],
+
+    Shoulders: [
+        'Overhead press',
+        'Lateral raise',
+        'Face pull',
+        'Arnold press'
+    ],
+
+    Arms: [
+        'Biceps curl',
+        'Hammer curl',
+        'Triceps pushdown',
+        'Skull crusher'
+    ],
+
+    Core: [
+        'Plank',
+        'Hanging leg raise',
+        'Russian twist',
+        'Cable crunch'
+    ],
+
+    Cardio: [
+        'Treadmill run',
+        'Rowing machine',
+        'Jump rope',
+        'Cycling',
+        'Burpees'
+    ]
+};
+
+
+/* ==========================================
+   EXERCISE VIDEO LIBRARY
+
+   ADD YOUR RECORDED VIDEOS IN THIS SECTION.
+   USE THE SAME EXERCISE NAMES AS LIB ABOVE.
+========================================== */
+
+const EXERCISE_VIDEOS = {
+
+    'Bench press': "{% static 'videos/exercises/bench-press.mp4' %}",
+
+    'Incline dumbbell press': "{% static 'videos/exercises/incline-dumbbell-press.mp4' %}",
+
+    'Push-up': "{% static 'videos/exercises/push-up.mp4' %}",
+
+    'Cable fly': "{% static 'videos/exercises/cable-fly.mp4' %}",
+
+    'Chest dips': "{% static 'videos/exercises/chest-dips.mp4' %}",
+
+    'Deadlift': "{% static 'videos/exercises/deadlift.mp4' %}",
+
+    'Barbell row': "{% static 'videos/exercises/barbell-row.mp4' %}",
+
+    'Pull-up': "{% static 'videos/exercises/pull-up.mp4' %}",
+
+    'Lat pulldown': "{% static 'videos/exercises/lat-pulldown.mp4' %}",
+
+    'Seated cable row': "{% static 'videos/exercises/seated-cable-row.mp4' %}",
+
+    'Squat': "{% static 'videos/exercises/squat.mp4' %}",
+
+    'Romanian deadlift': "{% static 'videos/exercises/romanian-deadlift.mp4' %}",
+
+    'Leg press': "{% static 'videos/exercises/leg-press.mp4' %}",
+
+    'Walking lunges': "{% static 'videos/exercises/walking-lunges.mp4' %}",
+
+    'Calf raise': "{% static 'videos/exercises/calf-raise.mp4' %}",
+
+    'Overhead press': "{% static 'videos/exercises/overhead-press.mp4' %}",
+
+    'Lateral raise': "{% static 'videos/exercises/lateral-raise.mp4' %}",
+
+    'Face pull': "{% static 'videos/exercises/face-pull.mp4' %}",
+
+    'Arnold press': "{% static 'videos/exercises/arnold-press.mp4' %}",
+
+    'Biceps curl': "{% static 'videos/exercises/biceps-curl.mp4' %}",
+
+    'Hammer curl': "{% static 'videos/exercises/hammer-curl.mp4' %}",
+
+    'Triceps pushdown': "{% static 'videos/exercises/triceps-pushdown.mp4' %}",
+
+    'Skull crusher': "{% static 'videos/exercises/skull-crusher.mp4' %}",
+
+    'Plank': "{% static 'videos/exercises/plank.mp4' %}",
+
+    'Hanging leg raise': "{% static 'videos/exercises/hanging-leg-raise.mp4' %}",
+
+    'Russian twist': "{% static 'videos/exercises/russian-twist.mp4' %}",
+
+    'Cable crunch': "{% static 'videos/exercises/cable-crunch.mp4' %}",
+
+    'Treadmill run': "{% static 'videos/exercises/treadmill-run.mp4' %}",
+
+    'Rowing machine': "{% static 'videos/exercises/rowing-machine.mp4' %}",
+
+    'Jump rope': "{% static 'videos/exercises/jump-rope.mp4' %}",
+
+    'Cycling': "{% static 'videos/exercises/cycling.mp4' %}",
+
+    'Burpees': "{% static 'videos/exercises/burpees.mp4' %}"
+
+};
+
+
+/* ==========================================
+   WORKOUT SETTINGS
+========================================== */
+
+const PLAN_CATS = [
+    'Strength',
+    'Cardio',
+    'HIIT',
+    'Flexibility',
+    'Mixed'
+];
+
+const KEY = 'workout-plans';
+
+let plans = [];
+
+try {
+    plans = JSON.parse(localStorage.getItem(KEY)) || [];
+} catch (e) {
+    plans = [];
+}
+
+let sel = new Map();
+let cat = 'All';
+
+const $ = s => document.querySelector(s);
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[c]));
+
+
+const persist = () => {
+    try {
+        localStorage.setItem(KEY, JSON.stringify(plans));
+    } catch (e) {}
+};
+
+
+/* ==========================================
+   CATEGORY OPTIONS
+========================================== */
+
+['fc', 'wc'].forEach(id =>
+    $('#' + id).insertAdjacentHTML(
+        'beforeend',
+        PLAN_CATS.map(c => `<option>${c}</option>`).join('')
+    )
+);
+
+
+/* ==========================================
+   DISPLAY WORKOUT PLANS
+========================================== */
+
+function renderPlans() {
+
+    const q = $('#q').value.toLowerCase();
+    const c = $('#fc').value;
+    const s = $('#fs').value;
+
+    const list = plans.filter(p =>
+        (!q || p.name.toLowerCase().includes(q) ||
+            p.items.some(i => i.name.toLowerCase().includes(q))) &&
+        (!c || p.cat === c) &&
+        (!s || p.status === s)
+    );
+
+    if (!list.length) {
+
+        $('#out').innerHTML = `
+            <div class="empty">
+                <div class="ic">🏋️</div>
+                <h2>No workout plans found</h2>
+                <p class="sub">
+                    ${plans.length
+                        ? 'Try changing your filters.'
+                        : 'You haven’t created a workout plan yet. Start building your fitness routine today!'
+                    }
+                </p>
+            </div>`;
+
+        return;
+    }
+
+    $('#out').innerHTML = `<div class="grid">` +
+
+        list.map((p, k) => `
+            <article class="card" style="animation-delay:${k * 60}ms">
+
+                <div style="display:flex;justify-content:space-between;gap:8px">
+                    <h3>${esc(p.name)}</h3>
+                    <span class="tag${p.status === 'Completed' ? ' done' : ''}">
+                        ${esc(p.status)}
+                    </span>
+                </div>
+
+                <span class="sub">
+                    ${esc(p.cat)}, ${p.items.length} exercises
+                </span>
+
+                <ul>
+                    ${p.items.map(i => `
+                        <li>
+                            <b>${esc(i.name)}</b>
+                            <span>${i.sets} × ${i.reps}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+
+                <div class="actions">
+
+                    <button class="link" data-t="${p.id}">
+                        ${p.status === 'Active' ? 'Mark completed' : 'Reactivate'}
+                    </button>
+
+                    <button class="link d" data-d="${p.id}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+        `).join('') +
+
+    `</div>`;
+}
+
+
+/* ==========================================
+   DISPLAY EXERCISE SELECTION
+   VIDEO IS DISPLAYED INSIDE EACH EXERCISE.
+========================================== */
+
+function renderPicker() {
+
+    $('#cats').innerHTML = ['All', ...Object.keys(LIB)]
+        .map(c => `
+            <button class="cat"
+                data-c="${c}"
+                aria-pressed="${c === cat}">
+                ${c}
+            </button>
+        `).join('');
+
+    const t = $('#es').value.toLowerCase();
+
+    let h = '';
+
+    for (const [g, arr] of Object.entries(LIB)) {
+
+        if (cat === 'All' || cat === g) {
+
+            for (const n of arr) {
+
+                if (!t || n.toLowerCase().includes(t)) {
+
+                    const selected = sel.has(n);
+                    const video = EXERCISE_VIDEOS[n];
+
+                    h += `
+                        <div
+                            class="opt"
+                            data-e="${esc(n)}"
+                            role="button"
+                            tabindex="0"
+                            aria-pressed="${selected}"
+                        >
+
+                            <strong>${esc(n)}</strong>
+
+                            <small>${g}</small>
+
+                            <span class="video-label">
+                                ▶ WATCH EXERCISE DEMONSTRATION
+                            </span>
+
+                            ${video ? `
+                                <video
+                                    class="exercise-video"
+                                    controls
+                                    preload="metadata"
+                                    playsinline
+                                    onclick="event.stopPropagation()"
+                                    onkeydown="event.stopPropagation()"
+                                >
+                                    <source src="${video}" type="video/mp4">
+                                    Your browser does not support video.
+                                </video>
+                            ` : `
+                                <div class="video-missing">
+                                    Video demonstration coming soon.
+                                </div>
+                            `}
+
+                        </div>
+                    `;
+                }
+            }
+        }
+    }
+
+    $('#ex').innerHTML = h ||
+        '<p class="sub">No exercises match.</p>';
+
+    renderSel();
+}
+
+
+/* ==========================================
+   SELECTED EXERCISES
+========================================== */
+
+function renderSel() {
+
+    $('#sel').innerHTML = sel.size
+
+        ? `<h3>Your selection (${sel.size})</h3>` +
+
+        [...sel].map(([n, v]) => `
+            <div class="sr">
+
+                <span>${esc(n)}</span>
+
+                <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    value="${v.sets}"
+                    data-s="${esc(n)}"
+                    data-f="sets"
+                    aria-label="Sets for ${esc(n)}"
+                >
+
+                <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value="${v.reps}"
+                    data-s="${esc(n)}"
+                    data-f="reps"
+                    aria-label="Reps for ${esc(n)}"
+                >
+
+                <button data-x="${esc(n)}"
+                    aria-label="Remove ${esc(n)}">×</button>
+
+            </div>
+        `).join('')
+
+        : '<p class="sub">Select exercises to add them to your workout.</p>';
+}
+
+
+/* ==========================================
+   CREATE WORKOUT
+========================================== */
+
+$('#create').onclick = () => {
+
+    sel = new Map();
+    cat = 'All';
+
+    $('#wn').value = '';
+    $('#es').value = '';
+    $('#err').textContent = '';
+
+    renderPicker();
+
+    $('#dlg').showModal();
+};
+
+
+/* ==========================================
+   CLOSE MODAL
+========================================== */
+
+$('#cx').onclick = () => $('#dlg').close();
+
+
+/* ==========================================
+   SELECT OR DESELECT EXERCISE
+
+   Clicking the video will NOT select the exercise.
+========================================== */
+
+function toggleExercise(b) {
+
+    const n = b.dataset.e;
+
+    if (sel.has(n)) {
+
+        sel.delete(n);
+
+    } else {
+
+        sel.set(n, {
+            sets: 3,
+            reps: 10
+        });
+
+    }
+
+    // Update selection without reloading video elements.
+    b.setAttribute('aria-pressed', sel.has(n));
+
+    renderSel();
+}
+
+
+$('#ex').onclick = e => {
+
+    if (e.target.closest('video')) return;
+
+    const b = e.target.closest('[data-e]');
+
+    if (!b) return;
+
+    toggleExercise(b);
+};
+
+
+/* Keyboard selection */
+
+$('#ex').onkeydown = e => {
+
+    if (e.target.closest('video')) return;
+
+    if (e.key === 'Enter' || e.key === ' ') {
+
+        const b = e.target.closest('[data-e]');
+
+        if (!b) return;
+
+        e.preventDefault();
+
+        toggleExercise(b);
+    }
+};
+
+
+/* ==========================================
+   EXERCISE CATEGORY FILTER
+========================================== */
+
+$('#cats').onclick = e => {
+
+    const b = e.target.closest('[data-c]');
+
+    if (b) {
+
+        cat = b.dataset.c;
+
+        renderPicker();
+    }
+};
+
+
+/* ==========================================
+   SEARCH EXERCISES
+========================================== */
+
+$('#es').oninput = renderPicker;
+
+
+/* ==========================================
+   REMOVE SELECTED EXERCISE
+========================================== */
+
+$('#sel').onclick = e => {
+
+    const b = e.target.closest('[data-x]');
+
+    if (b) {
+
+        sel.delete(b.dataset.x);
+
+        renderPicker();
+    }
+};
+
+
+/* ==========================================
+   UPDATE SETS AND REPETITIONS
+========================================== */
+
+$('#sel').oninput = e => {
+
+    const i = e.target;
+
+    if (i.dataset.s) {
+
+        sel.get(i.dataset.s)[i.dataset.f] =
+            Math.max(1, +i.value || 1);
+
+    }
+};
+
+
+/* ==========================================
+   SAVE WORKOUT
+========================================== */
+
+$('#sv').onclick = () => {
+
+    const n = $('#wn').value.trim();
+
+    if (!n) {
+
+        $('#err').textContent = 'Give your workout a name.';
+
+        return $('#wn').focus();
+    }
+
+    if (!sel.size) {
+
+        $('#err').textContent = 'Select at least one exercise.';
+
+        return;
+    }
+
+    plans.unshift({
+
+        id: Date.now().toString(36),
+
+        name: n,
+
+        cat: $('#wc').value,
+
+        status: 'Active',
+
+        items: [...sel].map(([name, v]) => ({
+            name,
+            ...v
+        }))
+
+    });
+
+    persist();
+
+    $('#dlg').close();
+
+    renderPlans();
+};
+
+
+/* ==========================================
+   COMPLETE OR DELETE WORKOUT
+========================================== */
+
+$('#out').onclick = e => {
+
+    const t = e.target.closest('[data-t]');
+    const d = e.target.closest('[data-d]');
+
+    if (t) {
+
+        const p = plans.find(x => x.id === t.dataset.t);
+
+        p.status = p.status === 'Active'
+            ? 'Completed'
+            : 'Active';
+
+    } else if (d) {
+
+        plans = plans.filter(x => x.id !== d.dataset.d);
+
+    } else {
+
+        return;
+    }
+
+    persist();
+
+    renderPlans();
+};
+
+
+/* ==========================================
+   SEARCH AND FILTER
+========================================== */
+
+$('#go').onclick = renderPlans;
+
+$('#q').oninput = renderPlans;
+
+$('#fc').onchange = renderPlans;
+
+$('#fs').onchange = renderPlans;
+
+
+/* ==========================================
+   RESET FILTERS
+========================================== */
+
+$('#rs').onclick = () => {
+
+    $('#q').value = '';
+    $('#fc').value = '';
+    $('#fs').value = '';
+
+    renderPlans();
+};
+
+
+/* ==========================================
+   BACK TO DASHBOARD
+========================================== */
+
+const DASHBOARD_URL = "{% url 'dashboard' %}";
+
+$('#back').onclick = () => {
+    window.location.href = DASHBOARD_URL;
+};
+
+
+/* ==========================================
+   INITIAL DISPLAY
+========================================== */
+
+renderPlans();
+
+</script>
+
+</body>
+</html>

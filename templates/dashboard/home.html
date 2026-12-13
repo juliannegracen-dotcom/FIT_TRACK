@@ -1,0 +1,293 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | FIT TRACK{% endblock %}
+
+{% block content %}
+
+            <div class="welcome-section">
+                <div>
+                    <p class="welcome-label">YOUR FITNESS SPACE</p>
+                    <h1>Good day, {{ username }}! <span>👋</span></h1>
+                    <p class="welcome-description">
+                        Stay consistent, track your workouts, and reach your fitness goals.
+                    </p>
+                </div>
+
+                <div class="today-badge">
+                    <span class="online-dot"></span>
+                    Your journey starts today
+                </div>
+            </div>
+
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon calories-icon">🔥</div>
+                    <div class="stat-details">
+                        <span>Calories Burned</span>
+                        <h2>{{ calories_burned }} <small>kcal</small></h2>
+                        <p>Today's activity</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon time-icon">◷</div>
+                    <div class="stat-details">
+                        <span>Workout Time</span>
+                        <h2>{{ workout_minutes }} <small>min</small></h2>
+                        <p>Total active time</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon workout-icon">🏋️</div>
+                    <div class="stat-details">
+                        <span>Workouts Completed</span>
+                        <h2>{{ workouts_completed }}</h2>
+                        <p>Today's completed sessions</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon goal-icon">◎</div>
+                    <div class="stat-details">
+                        <span>Goal Progress</span>
+                        <h2>{{ goal_progress }}<small>%</small></h2>
+                        <p>Current goal completion</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ACTIVITY AND WORKOUT -->
+            <div class="dashboard-grid">
+
+                <section class="dashboard-card activity-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Daily Activity</h3>
+                            <p>Your daily fitness overview</p>
+                        </div>
+                        <span class="heading-icon">↗</span>
+                    </div>
+
+                    <div class="activity-content">
+
+                        <div class="activity-rings">
+                            <div class="ring ring-outer">
+                                <div class="ring ring-middle">
+                                    <div class="ring ring-inner">
+                                        <span>🏃</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-legend">
+
+                            <div class="legend-item">
+                                <span class="legend-dot orange"></span>
+                                <div>
+                                    <strong>{{ calories_burned }} kcal</strong>
+                                    <small>Calories burned</small>
+                                </div>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot yellow"></span>
+                                <div>
+                                    <strong>{{ workout_minutes }} min</strong>
+                                    <small>Active time</small>
+                                </div>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot purple"></span>
+                                <div>
+                                    <strong>{{ workouts_completed }}</strong>
+                                    <small>Workouts completed</small>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="activity-note">
+                        {% if workouts_completed %}
+                            Great work! Your logged sessions are included in today's activity.
+                        {% else %}
+                            Log a workout session to start tracking today's activity.
+                        {% endif %}
+                    </div>
+
+                </section>
+
+                <!-- TODAY'S WORKOUT -->
+                <section class="dashboard-card today-workout-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Today's Workout</h3>
+                            <p>Ready for your next challenge?</p>
+                        </div>
+                        <span class="heading-icon">↗</span>
+                    </div>
+
+                    <div class="workout-placeholder">
+                        {% for plan in today_plans %}
+                            <div class="today-plan">
+                                <div class="workout-placeholder-icon">💪</div>
+                                <h3>{{ plan.title }}</h3>
+                                <p>{{ plan.category }} · {{ plan.duration }} min · {{ plan.status }}</p>
+                                <a class="coming-soon-button" href="{% url 'workout_detail' plan.pk %}">View workout plan</a>
+                            </div>
+                        {% empty %}
+                            <div class="workout-placeholder-icon">💪</div>
+                            <h3>Your workout awaits!</h3>
+                            <p>No workout is scheduled for today. Create a plan and start building your routine.</p>
+                            <a class="coming-soon-button" href="{% url 'workout_create' %}">Create workout plan</a>
+                        {% endfor %}
+                    </div>
+
+                </section>
+
+                <!-- GOAL -->
+                <section class="dashboard-card goal-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>My Goal</h3>
+                            <p>Your personal fitness target</p>
+                        </div>
+                        <span class="heading-icon">◎</span>
+                    </div>
+
+                    {% if active_goal %}
+                        <div class="goal-empty">
+                            <div class="goal-illustration">🎯</div>
+                            <h3>{{ active_goal.title }}</h3>
+                            <p>{{ active_goal.current_value }} / {{ active_goal.target_value }} {{ active_goal.unit }}</p>
+                            <div class="progress-track"><span style="width: {{ active_goal.progress_percent }}%"></span></div>
+                            <a class="coming-soon-button" href="{% url 'goal_list' %}">Manage goals · {{ active_goal.progress_percent }}%</a>
+                        </div>
+                    {% else %}
+                        <div class="goal-empty">
+                            <div class="goal-illustration">🎯</div>
+                            <h3>Set your first goal</h3>
+                            <p>Choose a fitness goal and we'll help you track your progress.</p>
+                            <a class="coming-soon-button" href="{% url 'goal_list' %}">Create a goal</a>
+                        </div>
+                    {% endif %}
+
+                </section>
+
+                <!-- WEEKLY PLAN -->
+                <section class="dashboard-card weekly-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Weekly Workout Plan</h3>
+                            <p>Stay on track throughout the week</p>
+                        </div>
+                        <span class="heading-icon">▦</span>
+                    </div>
+
+                    <div class="week-days">
+                        {% for day in week_days %}
+                            <div class="week-day{% if day.scheduled %} has-workout{% endif %}">
+                                <span>{{ day.label }}</span>
+                                <div class="day-circle">{% if day.scheduled %}•{% endif %}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <a class="coming-soon-button" href="{% url 'workout_list' %}">View workout plans</a>
+
+                </section>
+
+                <!-- PROGRESS OVERVIEW -->
+                <section class="dashboard-card progress-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Progress Overview</h3>
+                            <p>Your weekly workout activity</p>
+                        </div>
+                        <span class="heading-icon">↗</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-y-labels">
+                            <span>4</span>
+                            <span>3</span>
+                            <span>2</span>
+                            <span>1</span>
+                            <span>0</span>
+                        </div>
+
+                        <div class="chart-area">
+                            <div class="chart-grid-lines">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="chart-bars">
+                                {% for day in weekly_activity %}
+                                    <div class="chart-column">
+                                        <div class="chart-bar" style="--bar-height: {{ day.height }}%"></div>
+                                        <span>{{ day.label }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-summary">
+                        <div>
+                            <span class="summary-icon">🔥</span>
+                            <div>
+                                <strong>{{ week_calories_burned }} kcal</strong>
+                                <small>This week</small>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="summary-icon">◷</span>
+                            <div>
+                                <strong>{{ week_workout_minutes }} min</strong>
+                                <small>This week</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- ACHIEVEMENTS -->
+                <section class="dashboard-card achievements-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Recent Achievements</h3>
+                            <p>Celebrate your milestones</p>
+                        </div>
+                        <span class="heading-icon">✧</span>
+                    </div>
+
+                    <div class="achievement-empty">
+                        <div>🏆</div>
+                        <h4>Your achievements start here</h4>
+                        <p>Complete workouts and reach your goals to earn badges.</p>
+                    </div>
+
+                </section>
+
+            </div>
+
+{% endblock %}

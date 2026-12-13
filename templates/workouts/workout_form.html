@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | FIT TRACK{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">WORKOUT PLANNING</p>
+            <h1>{{ page_title }}</h1>
+            <p>Update the plan details. Your selected exercises stay attached to this plan.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'workout_detail' plan.pk %}">Back to plan</a>
+    </div>
+
+    <form method="post" class="tracking-card form-card stacked-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <label class="form-field" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="button" type="submit">{{ button_text }}</button>
+            <a class="button button-secondary" href="{% url 'workout_detail' plan.pk %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

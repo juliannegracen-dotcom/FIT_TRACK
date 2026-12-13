@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports | FIT TRACK{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">YOUR ACTIVITY AT A GLANCE</p>
+            <h1>Reports</h1>
+            <p>Review your completed training for a selected date range.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'report_view' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}&amp;format=csv">Download CSV</a>
+    </div>
+
+    <form method="get" class="filter-panel report-filter" id="report-filter">
+        <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></label>
+        <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" required></label>
+        <button class="button" type="submit">Update report</button>
+    </form>
+
+    <p class="report-period">Report period: {{ start|date:"M j, Y" }} – {{ end|date:"M j, Y" }}</p>
+
+    <div class="summary-grid">
+        <article class="summary-card"><span>Logged workouts</span><strong>{{ workout_count }}</strong><small>{{ linked_plan_count }} linked to plans</small></article>
+        <article class="summary-card"><span>Workout time</span><strong>{{ workout_minutes }} <small>min</small></strong><small>Completed sessions</small></article>
+        <article class="summary-card"><span>Weekly average</span><strong>{{ average_per_week }}</strong><small>Workouts per week</small></article>
+        <article class="summary-card"><span>Weight change</span><strong>{% if weight_change != None %}{{ weight_change|floatformat:1 }} <small>kg</small>{% else %}—{% endif %}</strong><small>First to latest entry in period</small></article>
+    </div>
+
+    <section class="tracking-card report-breakdown">
+        <div class="section-heading"><div><h2>Logged workouts by category</h2><p class="muted">Based on sessions you recorded.</p></div></div>
+        {% for category, count, percentage in category_totals %}
+            <div class="category-row">
+                <span>{{ category }}</span>
+                <div class="progress-track"><span style="width: {{ percentage }}%"></span></div>
+                <strong>{{ count }}</strong>
+            </div>
+        {% empty %}
+            <p class="empty-inline">No completed workouts in this date range.</p>
+        {% endfor %}
+    </section>
+</section>
+{% endblock %}

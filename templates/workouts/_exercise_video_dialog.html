@@ -1,0 +1,22 @@
+<dialog class="exercise-video-dialog" id="exercise-video-dialog" aria-labelledby="exercise-video-title">
+    <div class="exercise-video-header">
+        <h2 id="exercise-video-title">Exercise demonstration</h2>
+        <button class="exercise-video-close" id="exercise-video-close" type="button">Close</button>
+    </div>
+    <p class="exercise-video-error" id="exercise-video-error" role="status" hidden></p>
+    <video
+        id="exercise-video-file"
+        class="exercise-video-player"
+        controls
+        playsinline
+        preload="metadata"
+        title="Exercise demonstration video"
+        hidden></video>
+    <iframe
+        id="exercise-video-frame"
+        class="exercise-video-player"
+        title="Exercise demonstration video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        hidden></iframe>
+</dialog>

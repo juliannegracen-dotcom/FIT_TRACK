@@ -1,0 +1,126 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FIT TRACK - Your personal fitness companion">
+    <title>{% block title %}FIT TRACK{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=auth-motion-10">
+    {% if user.is_authenticated %}
+        <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=topbar-alignment-2">
+        <link rel="stylesheet" href="{% static 'css/tracking.css' %}?v=exercise-video-1">
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+    {% if user.is_authenticated %}
+        <link rel="stylesheet" href="{% static 'css/fittrack-theme.css' %}?v=6">
+    {% endif %}
+</head>
+<body>
+
+    {% if user.is_authenticated %}
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-symbol">✦</div>
+                <div>
+                    <h2>FIT TRACK</h2>
+                    <span>WORKOUT · PLAN · ACHIEVE</span>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <p class="menu-label">MENU</p>
+                <a href="{% url 'dashboard' %}" class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
+                    <span>⌂</span> Dashboard
+                </a>
+                <a href="{% url 'workout_list' %}" class="nav-link{% if active_page == 'workout_plans' or request.resolver_match.url_name == 'workout_list' or request.resolver_match.url_name == 'workout_create' or request.resolver_match.url_name == 'workout_detail' or request.resolver_match.url_name == 'workout_edit' or request.resolver_match.url_name == 'workout_delete' or request.resolver_match.url_name == 'exercise_add' or request.resolver_match.url_name == 'exercise_edit' or request.resolver_match.url_name == 'exercise_delete' or request.resolver_match.url_name == 'exercise_custom_create' or request.resolver_match.url_name == 'workout_update_status' %} active{% endif %}">
+                    <span>♧</span> Workout Plan
+                </a>
+                <a href="{% url 'exercise_library' %}" class="nav-link{% if active_page == 'exercise_library' %} active{% endif %}">
+                    <span>▤</span> Exercise Library
+                </a>
+                <a href="{% url 'progress_overview' %}" class="nav-link{% if active_page == 'progress' %} active{% endif %}">
+                    <span>▥</span> Progress
+                </a>
+                <a href="{% url 'goal_list' %}" class="nav-link{% if active_page == 'goals' %} active{% endif %}">
+                    <span>◎</span> Goals
+                </a>
+                <a href="{% url 'body_metric_list' %}" class="nav-link{% if active_page == 'body_metrics' %} active{% endif %}">
+                    <span>♡</span> Body Metrics
+                </a>
+                <a href="{% url 'report_view' %}" class="nav-link{% if active_page == 'reports' %} active{% endif %}">
+                    <span>▧</span> Reports
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-tip">
+                    <div class="tip-icon">💡</div>
+                    <h4>Daily Motivation</h4>
+                    <p>Small progress is still progress. Keep moving!</p>
+                </div>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button"><span>↪</span> Log Out</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu-button" id="menuToggle" type="button" aria-label="Open navigation">☰</button>
+                <div class="topbar-right">
+                    <div class="date-display"><span>▦</span> {% now "M d, Y" %}</div>
+                    <div class="profile-info">
+                        <div class="profile-avatar">{{ user.first_name|default:user.username|first|upper }}</div>
+                        <div class="profile-text">
+                            <strong>{{ user.first_name|default:user.username }}</strong>
+                            <span>FIT TRACK Member</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <section class="dashboard-body">
+    {% endif %}
+
+    {% if messages %}
+        <div class="message-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="close-message"
+                            onclick="this.parentElement.remove()">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% if user.is_authenticated %}
+            <footer class="dashboard-footer">
+                <span>© {% now "Y" %} FIT TRACK</span>
+                <span>WORKOUT · PLAN · TRACK · ACHIEVE</span>
+            </footer>
+            </section>
+        </main>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    </div>
+        <script src="{% static 'js/dashboard.js' %}"></script>
+        <script src="{% static 'js/tracking.js' %}" defer></script>
+    {% endif %}
+
+    <script>
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                alert.classList.add('fade-out');
+                setTimeout(() => alert.remove(), 400);
+            }, 4500);
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

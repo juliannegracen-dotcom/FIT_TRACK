@@ -1,0 +1,210 @@
+:root {
+    --fit-admin-bg: #1a1d24;
+    --fit-admin-surface: #232831;
+    --fit-admin-raised: #2a303a;
+    --fit-admin-input: #151a20;
+    --fit-admin-border: rgba(226, 238, 228, .14);
+    --fit-admin-text: #eef4ed;
+    --fit-admin-muted: #a3b0ac;
+    --fit-admin-accent: #ccff00;
+    color-scheme: dark;
+}
+
+body,
+#container,
+.main {
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-bg);
+}
+
+html,
+body.login,
+body.login #container {
+    min-height: 100%;
+    background: var(--fit-admin-bg);
+}
+
+body.login #container {
+    min-height: 100vh;
+}
+
+#header {
+    color: var(--fit-admin-text);
+    background: #171a20;
+    border-bottom: 1px solid var(--fit-admin-border);
+}
+
+#site-name a:link,
+#site-name a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fit-admin-text);
+    font-weight: 800;
+}
+
+#site-name a::before {
+    content: "FT";
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(204, 255, 0, .25);
+    border-radius: 10px;
+    color: #171a20;
+    background: var(--fit-admin-accent);
+    font-size: 13px;
+    font-weight: 900;
+}
+
+#user-tools,
+#user-tools a,
+#user-tools button {
+    color: var(--fit-admin-muted);
+}
+
+#user-tools a:hover,
+#user-tools button:hover {
+    color: var(--fit-admin-accent);
+}
+
+div.breadcrumbs {
+    color: var(--fit-admin-muted);
+    background: var(--fit-admin-surface);
+    border-bottom: 1px solid var(--fit-admin-border);
+}
+
+div.breadcrumbs a,
+a:link,
+a:visited {
+    color: var(--fit-admin-accent);
+}
+
+#content h1,
+#content h2,
+#content h3 {
+    color: var(--fit-admin-text);
+}
+
+.module,
+.inline-group,
+#changelist-filter {
+    overflow: hidden;
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-surface);
+    border: 1px solid var(--fit-admin-border);
+    border-radius: 12px;
+}
+
+.module caption,
+.module h2,
+.inline-group h2,
+#changelist-filter h2 {
+    color: var(--fit-admin-accent);
+    background: var(--fit-admin-raised);
+}
+
+.module table th,
+.inline-group table th {
+    color: var(--fit-admin-text);
+    background: #20252d;
+    border-color: var(--fit-admin-border);
+}
+
+.module table td,
+.inline-group table td,
+.row1,
+.row2 {
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-surface);
+    border-color: var(--fit-admin-border);
+}
+
+.row1 {
+    background: var(--fit-admin-surface);
+}
+
+.row2 {
+    background: #1f242c;
+}
+
+#content-related {
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-surface);
+    border: 1px solid var(--fit-admin-border);
+    border-radius: 12px;
+}
+
+#content-related h2 {
+    color: var(--fit-admin-accent);
+    background: var(--fit-admin-raised);
+}
+
+#content-related h3,
+#content-related a {
+    color: var(--fit-admin-text);
+}
+
+.module table td a.addlink,
+.module table td a.changelink,
+.module table td a.viewlink {
+    color: var(--fit-admin-accent);
+}
+
+input,
+textarea,
+select,
+.vTextField,
+.vUUIDField {
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-input);
+    border: 1px solid var(--fit-admin-border);
+    border-radius: 7px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--fit-admin-accent);
+    outline: 2px solid rgba(204, 255, 0, .16);
+}
+
+#content-main input:not([type="submit"]):not([type="checkbox"]),
+#content-main textarea,
+#content-main select {
+    color: var(--fit-admin-text);
+    background: var(--fit-admin-input);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+.object-tools a {
+    color: #171a20 !important;
+    background: var(--fit-admin-accent) !important;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+.object-tools a:hover {
+    background: #b6e600 !important;
+}
+
+.deletelink,
+.deletelink-box a {
+    color: #fff !important;
+    background: #a93636 !important;
+}
+
+.help,
+p.help,
+div.help {
+    color: var(--fit-admin-muted);
+}

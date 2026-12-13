@@ -1,0 +1,52 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Workout | FIT TRACK{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/workouts.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="workouts-page">
+
+    <div class="delete-confirmation">
+
+        <div class="delete-icon">!</div>
+
+        <h1>Delete Workout Plan?</h1>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ plan.title }}</strong>?
+        </p>
+
+        <p class="delete-warning">
+            All exercises associated with this workout plan
+            will also be permanently deleted.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-actions">
+
+                <a href="{% url 'workout_list' %}" class="secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="danger-btn">
+                    Yes, Delete Workout
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

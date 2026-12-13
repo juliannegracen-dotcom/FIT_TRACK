@@ -1,0 +1,776 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Workout Details · FIT TRACK{% endblock %}
+
+{% block content %}
+
+<style>
+.workout-detail {
+    max-width: 1200px;
+    margin: auto;
+    padding: 22px;
+    color: #29283e;
+}
+
+/* HEADER */
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.detail-header h1 {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.detail-header p {
+    font-size: 12px;
+    color: #89899b;
+}
+
+.eyebrow {
+    color: #ff624f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* BUTTONS */
+
+.detail-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.detail-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.add-btn {
+    color: white;
+    background: linear-gradient(135deg,#ff785e,#f34f43);
+    box-shadow: 0 5px 12px rgba(255,98,79,.17);
+}
+
+.add-btn:hover {
+    color: white;
+    transform: translateY(-2px);
+}
+
+.back-btn,
+.edit-btn {
+    color: #55556a;
+    background: white;
+    border: 1px solid #e7e7ef;
+}
+
+.back-btn:hover,
+.edit-btn:hover {
+    color: #ff624f;
+    background: #fff5f2;
+}
+
+/* SUMMARY */
+
+.workout-summary {
+    background: linear-gradient(115deg,#ff795e,#f05249);
+    color: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    animation: fadeIn .4s ease;
+}
+
+.summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.summary-top h2 {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.summary-description {
+    font-size: 12px;
+    opacity: .9;
+    max-width: 650px;
+}
+
+.summary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.summary-tag {
+    background: rgba(255,255,255,.18);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.summary-icon {
+    font-size: 45px;
+}
+
+/* STATUS */
+
+.status-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.status-form select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.5);
+    background: white;
+    color: #55556a;
+    font-size: 12px;
+}
+
+.status-form button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background: white;
+    color: #f05249;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* SECTION */
+
+.exercise-section {
+    background: white;
+    border: 1px solid #ededf2;
+    border-radius: 15px;
+    padding: 23px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-heading h3 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.section-heading p {
+    font-size: 11px;
+    color: #89899b;
+    margin: 0;
+}
+
+.exercise-count {
+    background: #fff0ed;
+    color: #ff624f;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* EXERCISE CARDS */
+
+.exercise-list {
+    display: grid;
+    gap: 13px;
+}
+
+.exercise-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid #ededf2;
+    border-radius: 12px;
+    transition: .25s ease;
+    animation: fadeIn .35s ease;
+}
+
+.exercise-item:hover {
+    border-color: #ffc8be;
+    background: #fffaf9;
+    transform: translateY(-2px);
+}
+
+.exercise-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.exercise-number {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #fff0ed;
+    color: #ff624f;
+    font-weight: 800;
+}
+
+.exercise-info h4 {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.exercise-info p {
+    color: #89899b;
+    font-size: 11px;
+    margin: 0;
+}
+
+.exercise-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.exercise-settings span {
+    background: #f5f5f9;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    color: #68687c;
+}
+
+.exercise-timer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(226, 238, 228, .12);
+    border-radius: 10px;
+    background: #1a1d24;
+}
+
+.exercise-timer-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.exercise-timer-label {
+    color: #a3b0ac;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.exercise-timer-display {
+    color: #ccff00;
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.exercise-timer-status {
+    color: #a3b0ac;
+    font-size: 10px;
+}
+
+.exercise-timer.is-finished .exercise-timer-display,
+.exercise-timer.is-finished .exercise-timer-status {
+    color: #ccff00;
+}
+
+.exercise-timer-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.exercise-timer-button {
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(226, 238, 228, .12);
+    border-radius: 7px;
+    color: #eef4ed;
+    background: #2a303a;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.exercise-timer-button[data-timer-start] {
+    color: #171b13;
+    background: #ccff00;
+    border-color: #ccff00;
+}
+
+.exercise-timer-button:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.exercise-timer-button:focus-visible {
+    outline: 2px solid rgba(204, 255, 0, .7);
+    outline-offset: 2px;
+}
+
+.exercise-timer-button:disabled {
+    cursor: not-allowed;
+    opacity: .48;
+}
+
+.exercise-actions {
+    display: flex;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.small-btn {
+    padding: 8px 11px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+}
+
+.small-edit {
+    background: #fff0ed;
+    color: #ff624f;
+}
+
+.small-delete {
+    background: #fff0f0;
+    color: #dc5555;
+}
+
+/* EMPTY STATE */
+
+.empty-exercises {
+    text-align: center;
+    padding: 50px 20px;
+    border: 1px dashed #ffd0c7;
+    border-radius: 12px;
+    background: #fffaf9;
+}
+
+.empty-exercises .empty-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.empty-exercises h4 {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.empty-exercises p {
+    font-size: 12px;
+    color: #89899b;
+    margin-bottom: 18px;
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:650px) {
+
+    .workout-detail {
+        padding: 13px;
+    }
+
+    .detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .detail-actions {
+        width: 100%;
+    }
+
+    .detail-actions a {
+        flex: 1;
+    }
+
+    .workout-summary {
+        padding: 21px;
+    }
+
+    .summary-top h2 {
+        font-size: 19px;
+    }
+
+    .exercise-section {
+        padding: 15px;
+    }
+
+    .exercise-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .exercise-actions {
+        width: 100%;
+    }
+
+    .exercise-actions a,
+    .exercise-actions button {
+        flex: 1;
+        text-align: center;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+}
+</style>
+
+<div class="workout-detail">
+
+    <!-- HEADER -->
+
+    <div class="detail-header">
+
+        <div>
+            <span class="eyebrow">WORKOUT MANAGEMENT</span>
+
+            <h1>Workout Details</h1>
+
+            <p>Manage your workout plan and exercises.</p>
+        </div>
+
+        <div class="detail-actions">
+
+            <a href="{% url 'workout_list' %}"
+               class="detail-btn back-btn">
+                ← Back to Workouts
+            </a>
+
+            <a href="{% url 'workout_edit' plan.pk %}"
+               class="detail-btn edit-btn">
+                ✎ Edit Workout
+            </a>
+
+            <a href="{% url 'exercise_add' plan.pk %}"
+               class="detail-btn add-btn">
+                ＋ Add Exercise
+            </a>
+
+            <a href="{% url 'workout_session_create' %}?plan={{ plan.pk }}"
+               class="detail-btn add-btn">
+                ✓ Log workout
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- WORKOUT SUMMARY -->
+
+    <div class="workout-summary">
+
+        <div class="summary-top">
+
+            <div>
+
+                <h2>{{ plan.title }}</h2>
+
+                <p class="summary-description">
+                    {{ plan.description|default:"Stay consistent and work towards your fitness goals." }}
+                </p>
+
+            </div>
+
+            <div class="summary-icon">🏋️</div>
+
+        </div>
+
+        <div class="summary-tags">
+
+            <span class="summary-tag">
+                ⚡ {{ plan.category }}
+            </span>
+
+            <span class="summary-tag">
+                🎯 {{ plan.difficulty }}
+            </span>
+
+            <span class="summary-tag">
+                ◷ {{ plan.duration }} minutes
+            </span>
+
+            <span class="summary-tag">
+                📅 {{ plan.scheduled_date|date:"M d, Y" }}
+            </span>
+
+            <span class="summary-tag">
+                💪 {{ exercises|length }} Exercises
+            </span>
+
+        </div>
+
+        {% if session %}
+            <p class="summary-description" style="margin-top: 16px;">
+                Completed {{ session.date|date:"M j, Y" }} · {{ session.duration_minutes }} actual minutes
+                {% if session.calories_burned != None %}· {{ session.calories_burned }} kcal{% endif %}
+            </p>
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'workout_update_status' plan.pk %}"
+              class="status-form">
+
+            {% csrf_token %}
+
+            <label style="font-size:11px;font-weight:700;">
+                Workout Status:
+            </label>
+
+            <select name="status">
+
+                {% for value,label in plan.STATUS_CHOICES %}
+                    <option value="{{ value }}"
+                        {% if plan.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                Update Status
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- EXERCISE SECTION -->
+
+    <div class="exercise-section">
+
+        <div class="section-heading">
+
+            <div>
+                <h3>Exercise List</h3>
+                <p>Your selected exercises for this workout.</p>
+            </div>
+
+            <span class="exercise-count">
+                {{ exercises|length }} Exercises
+            </span>
+
+        </div>
+
+
+        {% if exercises %}
+
+            <div class="exercise-list">
+
+                {% for exercise in exercises %}
+
+                    <div class="exercise-item">
+
+                        <div class="exercise-info">
+
+                            <div class="exercise-number">
+                                {{ forloop.counter }}
+                            </div>
+
+                            <div>
+
+                                <h4>{{ exercise.exercise_name }}</h4>
+
+                                <p>
+                                    {% if exercise.exercise %}
+                                        {{ exercise.exercise.category }}
+                                        · {{ exercise.exercise.difficulty }}
+                                    {% else %}
+                                        Workout Exercise
+                                    {% endif %}
+                                </p>
+
+                                <div class="exercise-settings">
+
+                                    <span>
+                                        {{ exercise.sets }} Sets
+                                    </span>
+
+                                    <span>
+                                        {{ exercise.repetitions }} Reps
+                                    </span>
+
+                                    <span>
+                                        {{ exercise.duration }} sec Duration
+                                    </span>
+
+                                    <span>
+                                        {{ exercise.rest_time }} sec Rest
+                                    </span>
+
+                                </div>
+
+                                <div class="exercise-timer"
+                                     data-exercise-timer
+                                     data-duration="{% if exercise.duration %}{{ exercise.duration }}{% else %}{{ exercise.rest_time }}{% endif %}">
+                                    <div class="exercise-timer-copy">
+                                        <span class="exercise-timer-label">
+                                            {% if exercise.duration %}Exercise timer{% else %}Rest timer{% endif %}
+                                        </span>
+                                        <time class="exercise-timer-display"
+                                              data-timer-display
+                                              aria-label="Time remaining">00:00</time>
+                                        <span class="exercise-timer-status"
+                                              data-timer-status
+                                              role="status"
+                                              aria-live="polite">Ready</span>
+                                    </div>
+                                    <div class="exercise-timer-controls">
+                                        <button type="button"
+                                                class="exercise-timer-button"
+                                                data-timer-start
+                                                aria-label="Start timer for {{ exercise.exercise_name }}">
+                                            Start
+                                        </button>
+                                        <button type="button"
+                                                class="exercise-timer-button"
+                                                data-timer-pause
+                                                aria-label="Pause timer for {{ exercise.exercise_name }}"
+                                                disabled>
+                                            Pause
+                                        </button>
+                                        <button type="button"
+                                                class="exercise-timer-button"
+                                                data-timer-reset
+                                                aria-label="Reset timer for {{ exercise.exercise_name }}"
+                                                disabled>
+                                            Reset
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {% if exercise.notes %}
+                                    <p style="margin-top:9px;">
+                                        Notes: {{ exercise.notes }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="exercise-actions">
+
+                            <a href="{% url 'exercise_edit' exercise.pk %}"
+                               class="small-btn small-edit">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'exercise_delete' exercise.pk %}"
+                                  onsubmit="return confirm('Remove this exercise from your workout?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="small-btn small-delete">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-exercises">
+
+                <div class="empty-icon">🏋️</div>
+
+                <h4>No Exercises Added Yet</h4>
+
+                <p>
+                    Start building your workout by selecting exercises
+                    from our Exercise Library.
+                </p>
+
+                <a href="{% url 'exercise_add' plan.pk %}"
+                   class="detail-btn add-btn">
+                    ＋ Browse Exercise Library
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/workout-exercise-timer.js' %}?v=1" defer></script>
+{% endblock %}

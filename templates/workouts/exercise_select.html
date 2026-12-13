@@ -1,0 +1,752 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exercise Library · FIT TRACK{% endblock %}
+
+{% block content %}
+
+<style>
+.exercise-library {
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px;
+    color: #29283e;
+}
+
+.exercise-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.exercise-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.exercise-header p {
+    color: #88899c;
+    font-size: 13px;
+}
+
+.eyebrow {
+    color: #ff624f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.ft-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    transition: .25s ease;
+}
+
+.ft-primary {
+    color: white;
+    background: linear-gradient(135deg,#ff785e,#f34f43);
+    box-shadow: 0 5px 12px rgba(255,98,79,.17);
+}
+
+.ft-primary:hover {
+    color: white;
+    transform: translateY(-2px);
+}
+
+.ft-secondary {
+    color: #55556a;
+    background: white;
+    border: 1px solid #e7e7ef;
+}
+
+.ft-secondary:hover {
+    background: #fff1ee;
+    color: #ff624f;
+}
+
+.exercise-banner {
+    background: linear-gradient(110deg,#ff795e,#f05249);
+    border-radius: 16px;
+    padding: 25px 30px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.exercise-banner h3 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.exercise-banner p {
+    font-size: 12px;
+    margin: 0;
+}
+
+.banner-icon {
+    font-size: 48px;
+}
+
+.exercise-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.exercise-filters input,
+.exercise-filters select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e6e6ef;
+    border-radius: 9px;
+    background: white;
+    color: #4c4c61;
+    font-size: 12px;
+    outline: none;
+}
+
+.exercise-filters input:focus,
+.exercise-filters select:focus {
+    border-color: #ff7159;
+}
+
+.library-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 25px 0 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.library-heading h3 {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.exercise-count {
+    color: #88899c;
+    font-size: 12px;
+}
+
+.exercise-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px;
+}
+
+.exercise-card {
+    position: relative;
+    background: white;
+    border: 1px solid #ededf2;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: .25s ease;
+}
+
+.exercise-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(35,35,65,.07);
+    border-color: #ffd0c7;
+}
+
+.exercise-card.selected {
+    border: 2px solid #ff6a53;
+    background: #fffaf9;
+}
+
+.exercise-image {
+    height: 155px;
+    background: #fff0ed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.exercise-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.exercise-placeholder {
+    font-size: 55px;
+}
+
+.exercise-card-body {
+    padding: 16px;
+}
+
+.exercise-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.exercise-top h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.exercise-description {
+    color: #85869a;
+    font-size: 11px;
+    line-height: 1.6;
+    min-height: 36px;
+}
+
+.exercise-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.exercise-tag {
+    background: #f5f5f9;
+    color: #77788b;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+}
+
+.exercise-settings {
+    display: none;
+    border-top: 1px solid #ededf2;
+    padding-top: 12px;
+    margin-top: 12px;
+    animation: fadeIn .25s ease;
+}
+
+.exercise-card.selected .exercise-settings {
+    display: block;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.settings-grid label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.settings-grid input {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #e6e6ef;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.exercise-select {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff624f;
+    cursor: pointer;
+}
+
+.exercise-select input {
+    accent-color: #ff624f;
+    width: 17px;
+    height: 17px;
+}
+
+.favorite-form {
+    display: inline;
+}
+
+.favorite-btn {
+    border: none;
+    background: #fff0ed;
+    color: #ff624f;
+    border-radius: 7px;
+    padding: 7px 9px;
+    cursor: pointer;
+}
+
+.exercise-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.exercise-demo {
+    margin-top: 12px;
+}
+
+.selected-bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 10;
+    background: white;
+    border: 1px solid #ededf2;
+    border-radius: 13px;
+    box-shadow: 0 5px 25px rgba(30,30,60,.12);
+    padding: 14px 18px;
+    margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.selected-bar strong {
+    color: #ff624f;
+}
+
+.empty-state {
+    text-align: center;
+    background: white;
+    border: 1px dashed #ffd0c7;
+    border-radius: 14px;
+    padding: 55px 20px;
+    grid-column: 1/-1;
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.empty-state h4 {
+    font-weight: 800;
+}
+
+.empty-state p {
+    font-size: 12px;
+    color: #89899a;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;transform:translateY(5px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+@media(max-width:900px) {
+    .exercise-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .exercise-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .exercise-library {
+        padding: 12px;
+    }
+
+    .exercise-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .exercise-banner {
+        padding: 20px;
+    }
+
+    .exercise-banner h3 {
+        font-size: 16px;
+    }
+
+    .exercise-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .exercise-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .selected-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .selected-bar button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="exercise-library">
+
+    <div class="exercise-header">
+        <div>
+            <span class="eyebrow">WORKOUT MANAGEMENT</span>
+            <h1>Exercise Library</h1>
+            <p>Choose your favorite exercises and build your workout routine.</p>
+        </div>
+
+        <a href="{% url 'workout_detail' plan.pk %}"
+           class="ft-btn ft-secondary">
+            ← Back to Workout
+        </a>
+    </div>
+
+    <div class="exercise-banner">
+        <div>
+            <h3>Build your perfect workout! 💪</h3>
+            <p>Explore exercises, choose your favorites, and customize your routine.</p>
+        </div>
+        <div class="banner-icon">🏋️</div>
+    </div>
+
+    <form method="GET" class="exercise-filters">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="🔍 Search exercises..."
+            value="{{ search }}"
+        >
+
+        <select name="category">
+            <option value="">All Muscle Groups</option>
+            {% for value,label in categories %}
+                <option value="{{ value }}"
+                    {% if selected_category == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="difficulty">
+            <option value="">All Difficulties</option>
+            {% for value,label in difficulties %}
+                <option value="{{ value }}"
+                    {% if selected_difficulty == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="equipment">
+            <option value="">All Equipment</option>
+            {% for value,label in equipment_choices %}
+                <option value="{{ value }}"
+                    {% if selected_equipment == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="ft-btn ft-primary">
+            Filter
+        </button>
+
+        <a href="{% url 'exercise_add' plan.pk %}"
+           class="ft-btn ft-secondary">
+            Reset
+        </a>
+
+        <a href="{% url 'exercise_add' plan.pk %}?favorites=1"
+           class="ft-btn ft-secondary">
+            ♥ Favorites
+        </a>
+
+    </form>
+
+    <div class="library-heading">
+        <div>
+            <h3>Available Exercises</h3>
+            <span class="exercise-count">
+                {{ exercises|length }} exercises found
+            </span>
+        </div>
+
+        <a href="{% url 'exercise_custom_create' %}?workout={{ plan.pk }}"
+           class="ft-btn ft-secondary">
+            + Create Custom Exercise
+        </a>
+    </div>
+
+    <form method="POST" id="exerciseSelectionForm">
+
+        {% csrf_token %}
+
+        <div class="exercise-grid">
+
+            {% for exercise in exercises %}
+
+            <div class="exercise-card"
+                 data-exercise="{{ exercise.pk }}">
+
+                <div class="exercise-image">
+
+                    {% if exercise.image_url %}
+                        <img src="{{ exercise.image_url }}"
+                             alt="{{ exercise.name }}"
+                             loading="lazy"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+                        <div class="exercise-placeholder"
+                             style="display:none;">💪</div>
+                    {% else %}
+                        <div class="exercise-placeholder">💪</div>
+                    {% endif %}
+
+                </div>
+
+                <div class="exercise-card-body">
+
+                    <div class="exercise-top">
+
+                        <div>
+                            <h4>{{ exercise.name }}</h4>
+
+                            <div class="exercise-count">
+                                {{ exercise.muscle_group|default:exercise.category }}
+                            </div>
+                        </div>
+
+                        <form method="POST"
+                              action="{% url 'exercise_toggle_favorite' exercise.pk %}"
+                              class="favorite-form">
+
+                            {% csrf_token %}
+                            <input type="hidden"
+                                   name="workout_id"
+                                   value="{{ plan.pk }}">
+
+                            <button type="submit" class="favorite-btn"
+                                    title="Toggle favorite">
+                                {% if exercise.pk in favorite_ids %}
+                                    ♥
+                                {% else %}
+                                    ♡
+                                {% endif %}
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <p class="exercise-description">
+                        {{ exercise.description|default:"A great exercise to include in your fitness routine." }}
+                    </p>
+
+                    <div class="exercise-tags">
+                        <span class="exercise-tag">
+                            {{ exercise.difficulty }}
+                        </span>
+
+                        <span class="exercise-tag">
+                            {{ exercise.get_equipment_display }}
+                        </span>
+
+                        <span class="exercise-tag">
+                            {{ exercise.get_category_display }}
+                        </span>
+                    </div>
+
+                    <div class="exercise-demo">
+                        <button class="exercise-demo-button"
+                                type="button"
+                                data-exercise-video
+                                data-exercise-name="{{ exercise.name }}"
+                                {% if exercise.video_file %}data-video-url="{{ exercise.video_file.url }}"{% endif %}>
+                            ▶ Video demonstration
+                        </button>
+                    </div>
+
+                    <div class="exercise-bottom">
+
+                        <label class="exercise-select">
+                            <input
+                                type="checkbox"
+                                name="selected_exercises"
+                                value="{{ exercise.pk }}"
+                                class="exercise-checkbox"
+                            >
+                            Select Exercise
+                        </label>
+
+                        <span style="font-size:11px;color:#999;">
+                            + Add
+                        </span>
+
+                    </div>
+
+                    <div class="exercise-settings">
+
+                        <div class="settings-grid">
+
+                            <div>
+                                <label>Sets</label>
+                                <input type="number"
+                                       name="sets_{{ exercise.pk }}"
+                                       value="{{ exercise.default_sets }}"
+                                       min="1"
+                                       max="100">
+                            </div>
+
+                            <div>
+                                <label>Repetitions</label>
+                                <input type="number"
+                                       name="repetitions_{{ exercise.pk }}"
+                                       value="{{ exercise.default_repetitions }}"
+                                       min="0"
+                                       max="1000">
+                            </div>
+
+                            <div>
+                                <label>Duration (seconds)</label>
+                                <input type="number"
+                                       name="duration_{{ exercise.pk }}"
+                                       value="{{ exercise.default_duration }}"
+                                       min="0"
+                                       max="86400">
+                            </div>
+
+                            <div>
+                                <label>Rest (seconds)</label>
+                                <input type="number"
+                                       name="rest_time_{{ exercise.pk }}"
+                                       value="{{ exercise.default_rest_time }}"
+                                       min="0"
+                                       max="3600">
+                            </div>
+
+                        </div>
+
+                        <p style="font-size:10px;color:#888;margin-top:10px;">
+                            For timed exercises, enter a duration and set repetitions to 0.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="empty-state">
+                <div class="empty-icon">🏋️</div>
+                <h4>No exercises found</h4>
+                <p>Try another search or change your filters.</p>
+
+                <a href="{% url 'exercise_add' plan.pk %}"
+                   class="ft-btn ft-primary">
+                    View All Exercises
+                </a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if exercises %}
+
+        <div class="selected-bar">
+
+            <div>
+                <strong id="selectedCount">0 selected</strong>
+                <div style="font-size:11px;color:#888;">
+                    Customize your exercises before adding them.
+                </div>
+            </div>
+
+            <button type="submit" class="ft-btn ft-primary">
+                Add Selected Exercises →
+            </button>
+
+        </div>
+
+        {% endif %}
+
+    </form>
+
+</div>
+
+{% include 'workouts/_exercise_video_dialog.html' %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const checkboxes = document.querySelectorAll('.exercise-checkbox');
+    const cards = document.querySelectorAll('.exercise-card');
+    const countLabel = document.getElementById('selectedCount');
+
+    function updateSelection() {
+
+        let selected = 0;
+
+        cards.forEach(card => {
+
+            const checkbox = card.querySelector('.exercise-checkbox');
+
+            if (!checkbox) return;
+
+            if (checkbox.checked) {
+                card.classList.add('selected');
+                selected++;
+            } else {
+                card.classList.remove('selected');
+            }
+
+        });
+
+        if (countLabel) {
+            countLabel.textContent = selected + ' selected';
+        }
+    }
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelection);
+    });
+
+    updateSelection();
+
+    const selectionForm = document.getElementById(
+        'exerciseSelectionForm'
+    );
+
+    if (selectionForm) {
+        selectionForm.addEventListener('submit', function(event) {
+
+            if (!document.querySelector(
+                '.exercise-checkbox:checked'
+            )) {
+                event.preventDefault();
+                alert('Please select at least one exercise.');
+            }
+
+        });
+    }
+
+});
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/exercise-selector-video.js' %}?v=2" defer></script>
+{% endblock %}

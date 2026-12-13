@@ -1,0 +1,263 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Custom Exercise · FIT TRACK{% endblock %}
+
+{% block content %}
+
+<style>
+.custom-exercise-page {
+    max-width: 850px;
+    margin: auto;
+    padding: 25px 18px;
+    color: #29283e;
+}
+
+.custom-heading {
+    margin-bottom: 25px;
+}
+
+.custom-heading h1 {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.custom-heading p {
+    font-size: 12px;
+    color: #89899b;
+}
+
+.custom-card {
+    background: white;
+    border: 1px solid #ededf2;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 8px 25px rgba(30,30,60,.04);
+}
+
+.custom-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ededf2;
+    margin-bottom: 22px;
+}
+
+.custom-icon {
+    width: 48px;
+    height: 48px;
+    background: #fff0ed;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+.custom-card-heading h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.custom-card-heading p {
+    font-size: 11px;
+    color: #89899b;
+    margin: 0;
+}
+
+.custom-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.custom-field.full {
+    grid-column: 1/-1;
+}
+
+.custom-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.custom-field input,
+.custom-field select,
+.custom-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e5ed;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #fff;
+    color: #39394d;
+}
+
+.custom-field textarea {
+    resize: vertical;
+}
+
+.custom-field input:focus,
+.custom-field select:focus,
+.custom-field textarea:focus {
+    outline: none;
+    border-color: #ff7159;
+    box-shadow: 0 0 0 3px rgba(255,113,89,.09);
+}
+
+.field-error {
+    color: #e34e4e;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.custom-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #ededf2;
+}
+
+.custom-btn {
+    padding: 12px 19px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.custom-btn-primary {
+    color: white;
+    background: linear-gradient(135deg,#ff785e,#f34f43);
+}
+
+.custom-btn-secondary {
+    color: #626277;
+    background: white;
+    border: 1px solid #e5e5ed;
+}
+
+@media(max-width:600px) {
+    .custom-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .custom-field.full {
+        grid-column: auto;
+    }
+
+    .custom-card {
+        padding: 18px;
+    }
+
+    .custom-actions {
+        flex-direction: column-reverse;
+    }
+
+    .custom-actions a,
+    .custom-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="custom-exercise-page">
+
+    <div class="custom-heading">
+        <span style="color:#ff624f;font-size:10px;font-weight:800;letter-spacing:2px;">
+            EXERCISE MANAGEMENT
+        </span>
+
+        <h1>Create Custom Exercise</h1>
+
+        <p>Add your own exercise to your personal exercise library.</p>
+    </div>
+
+    <div class="custom-card">
+
+        <div class="custom-card-heading">
+
+            <div class="custom-icon">💪</div>
+
+            <div>
+                <h3>Exercise Information</h3>
+                <p>Enter the details of your custom exercise.</p>
+            </div>
+
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="workout_id"
+                   value="{{ plan.pk }}">
+
+            {% if form.non_field_errors %}
+                <div class="field-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="custom-fields">
+
+                {% for field in form %}
+
+                    <div class="custom-field
+                        {% if field.name == 'description' or field.name == 'instructions' or field.name == 'image_url' or field.name == 'video_file' %}full{% endif %}">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}*{% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small style="color:#89899b;font-size:10px;">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="custom-actions">
+
+                <a href="{% url 'exercise_add' plan.pk %}"
+                   class="custom-btn custom-btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="custom-btn custom-btn-primary">
+                    Save Custom Exercise →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

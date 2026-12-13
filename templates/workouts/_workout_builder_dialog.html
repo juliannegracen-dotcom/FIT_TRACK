@@ -1,0 +1,120 @@
+<dialog
+    class="workout-builder-dialog"
+    id="workout-builder-dialog"
+    aria-labelledby="workout-builder-title"
+    {% if show_create_modal %}data-open-on-load="true"{% endif %}>
+    <form method="post" action="{% url 'workout_create' %}" id="workout-builder-form">
+        {% csrf_token %}
+        <header class="workout-builder-heading">
+            <div>
+                <h2 id="workout-builder-title">Create workout</h2>
+                <p>Name it, choose a type, then tap the exercises you want to do.</p>
+            </div>
+            <a class="workout-builder-close" href="{% url 'workout_list' %}" aria-label="Close">×</a>
+        </header>
+
+        <div class="workout-builder-content">
+            {% if plan_form.non_field_errors %}
+                <div class="builder-error" role="alert">{{ plan_form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="builder-primary-fields">
+                <label class="builder-field" for="{{ plan_form.title.id_for_label }}">
+                    <span>Workout name</span>
+                    {{ plan_form.title }}
+                    {% for error in plan_form.title.errors %}<small class="builder-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label class="builder-field" for="{{ plan_form.category.id_for_label }}">
+                    <span>Workout type</span>
+                    {{ plan_form.category }}
+                    {% for error in plan_form.category.errors %}<small class="builder-error">{{ error }}</small>{% endfor %}
+                </label>
+            </div>
+
+            <div class="builder-secondary-fields">
+                <label class="builder-field" for="{{ plan_form.difficulty.id_for_label }}">
+                    <span>Difficulty</span>
+                    {{ plan_form.difficulty }}
+                </label>
+                <label class="builder-field" for="{{ plan_form.scheduled_date.id_for_label }}">
+                    <span>Tracking date</span>
+                    {{ plan_form.scheduled_date }}
+                </label>
+                <label class="builder-field" for="{{ plan_form.duration.id_for_label }}">
+                    <span>Planned minutes</span>
+                    {{ plan_form.duration }}
+                </label>
+            </div>
+
+            <details class="builder-description">
+                <summary>Add a description (optional)</summary>
+                {{ plan_form.description }}
+            </details>
+
+            <label class="builder-search" for="exercise-search">
+                <span class="visually-hidden">Search exercises</span>
+                <input id="exercise-search" type="search" placeholder="Search exercises..." autocomplete="off">
+            </label>
+
+            <div class="builder-category-filters" aria-label="Filter exercises by muscle group">
+                <button type="button" class="builder-category is-active" data-exercise-category="All" aria-pressed="true">All</button>
+                {% for value, label in exercise_categories %}
+                    <button type="button" class="builder-category" data-exercise-category="{{ value }}" aria-pressed="false">{{ label }}</button>
+                {% endfor %}
+            </div>
+
+            <div class="builder-exercise-grid" id="builder-exercise-grid">
+                {% for exercise in exercise_choices %}
+                    <article
+                        class="builder-exercise-card"
+                        data-exercise-card
+                        data-category="{{ exercise.category }}"
+                        data-search="{{ exercise.name }} {{ exercise.description }}"
+                        style="--exercise-index: {{ forloop.counter0 }};">
+                        <label class="builder-exercise-choice">
+                            <input
+                                type="checkbox"
+                                name="selected_exercises"
+                                value="{{ exercise.pk }}"
+                                data-exercise-selection
+                                data-exercise-name="{{ exercise.name }}"
+                                data-sets="{{ exercise.form_sets }}"
+                                data-repetitions="{{ exercise.form_repetitions }}"
+                                {% if exercise.pk in selected_exercise_ids %}checked{% endif %}>
+                            <span class="builder-exercise-name">
+                                <strong>{{ exercise.name }}</strong>
+                                <small>{{ exercise.muscle_group|default:exercise.get_category_display }}</small>
+                            </span>
+                        </label>
+                        <button class="exercise-demo-button"
+                                type="button"
+                                data-exercise-video
+                                data-exercise-name="{{ exercise.name }}"
+                                {% if exercise.video_file %}data-video-url="{{ exercise.video_file.url }}"{% endif %}>
+                            ▶ Video demonstration
+                        </button>
+                    </article>
+                {% empty %}
+                    <p class="builder-empty">No exercises are available yet.</p>
+                {% endfor %}
+            </div>
+
+            <section class="builder-selection" aria-labelledby="builder-selection-title">
+                <div class="builder-selection-heading">
+                    <div>
+                        <h3 id="builder-selection-title">Your selection (<span id="builder-selected-count">0</span>)</h3>
+                        <p>Set the number of sets and repetitions for each exercise.</p>
+                    </div>
+                </div>
+                <div id="builder-selected-exercises"></div>
+                <p class="builder-empty-selection" id="builder-empty-selection">Choose at least one exercise above.</p>
+            </section>
+        </div>
+
+        <footer class="workout-builder-footer">
+            <a class="button button-secondary" href="{% url 'workout_list' %}">Cancel</a>
+            <button class="button" type="submit">Save workout</button>
+        </footer>
+    </form>
+
+</dialog>

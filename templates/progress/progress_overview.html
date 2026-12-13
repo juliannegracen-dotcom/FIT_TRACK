@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Progress | FIT TRACK{% endblock %}
+
+{% block content %}
+<section class="tracking-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">CONSISTENCY BUILDS RESULTS</p>
+            <h1>Your Progress</h1>
+            <p>Review completed workouts, recent measurements, and active goals.</p>
+        </div>
+        <a class="button" href="{% url 'report_view' %}">View reports</a>
+    </div>
+
+    <div class="summary-grid">
+        <article class="summary-card"><span>Completed workouts</span><strong>{{ completed_count }}</strong><small>All time</small></article>
+        <article class="summary-card"><span>Latest weight</span><strong>{% if latest_metric %}{{ latest_metric.weight_kg }} <small>kg</small>{% else %}—{% endif %}</strong><small>{% if latest_metric %}Recorded {{ latest_metric.date|date:"M j, Y" }}{% else %}Add a body metric to start{% endif %}</small></article>
+        <article class="summary-card"><span>Weight change</span><strong>{% if weight_change != None %}{{ weight_change|floatformat:1 }} <small>kg</small>{% else %}—{% endif %}</strong><small>{% if previous_metric %}Compared with previous entry{% else %}More entries show trends{% endif %}</small></article>
+        <article class="summary-card"><span>Active goals</span><strong>{{ active_goals|length }}</strong><small>Keep working toward them</small></article>
+    </div>
+
+    <div class="content-grid">
+        <section class="tracking-card">
+            <div class="section-heading">
+                <div><h2>Workout consistency</h2><p class="muted">Completed workouts by week, over the last six weeks.</p></div>
+            </div>
+            <div class="weekly-chart" role="img" aria-label="Completed workouts per week">
+                {% for week in weekly_activity %}
+                    <div class="week-column">
+                        <div class="week-bar-track"><span class="week-bar" style="height: {% if week.height %}{{ week.height }}%{% else %}3%{% endif %}"></span></div>
+                        <strong>{{ week.count }}</strong>
+                        <small>{{ week.label }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="tracking-card">
+            <div class="section-heading">
+                <div><h2>Active goals</h2><p class="muted">Small steps count.</p></div>
+                <a class="text-link" href="{% url 'goal_list' %}">Manage goals</a>
+            </div>
+            {% for goal in active_goals %}
+                <div class="goal-progress-item">
+                    <div class="progress-label"><strong>{{ goal.title }}</strong><span>{{ goal.progress_percent }}%</span></div>
+                    <div class="progress-track"><span style="width: {{ goal.progress_percent }}%"></span></div>
+                </div>
+            {% empty %}
+                <p class="empty-inline">No active goals yet. <a href="{% url 'goal_list' %}">Create one</a> to keep yourself motivated.</p>
+            {% endfor %}
+        </section>
+    </div>
+    <p class="disclaimer">Progress summaries are based on the workouts and body measurements you record.</p>
+</section>
+{% endblock %}
