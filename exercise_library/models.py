@@ -3,6 +3,8 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models
 
+from fittrack.storage import get_video_storage
+
 
 class Exercise(models.Model):
 
@@ -64,6 +66,7 @@ class Exercise(models.Model):
     video_file = models.FileField(
         upload_to='exercise_videos/',
         blank=True,
+        storage=get_video_storage,
         validators=[FileExtensionValidator(
             allowed_extensions=['mp4', 'webm', 'm4v', 'ogv', 'ogg']
         )],

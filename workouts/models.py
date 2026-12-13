@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 
 from exercise_library.models import Exercise
+from fittrack.storage import get_video_storage
 
 
 class WorkoutPlan(models.Model):
@@ -61,6 +62,7 @@ class WorkoutPlan(models.Model):
     video_file = models.FileField(
         upload_to='workout_videos/',
         blank=True,
+        storage=get_video_storage,
         validators=[FileExtensionValidator(
             allowed_extensions=['mp4', 'webm', 'm4v', 'ogv', 'ogg']
         )],
