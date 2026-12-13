@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: fit-track
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate
+    startCommand: gunicorn fittrack.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fit-track-db
+          property: connectionString
+
+databases:
+  - name: fit-track-db
+    plan: free
